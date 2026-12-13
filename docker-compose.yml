@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    container_name: base_langchain
+    container_name: langchain_cv_analyzer
     env_file:
       - .env
     environment:

@@ -1,7 +1,10 @@
-# base_langchain_python
+# langchain_cv_analyzer
 
-Proyecto base en Python para construir asistentes con LangChain. Corre en Docker,
+Analizador de CVs con LangChain. Construido sobre la plantilla
+[base_langchain_python](https://github.com/mariovzc/base_langchain_python): corre en Docker,
 separa prompts de codigo y organiza el trabajo en *skills* reutilizables.
+
+Para traer mejoras de la plantilla: `git pull template main`.
 
 Las convenciones y la guia para extenderlo estan en [CLAUDE.md](CLAUDE.md).
 
