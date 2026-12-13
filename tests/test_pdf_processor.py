@@ -2,7 +2,7 @@ from io import BytesIO
 
 from pypdf import PdfWriter
 
-from services.pdf_processor import extraer_texto_pdf
+from services.pdf_processor import text_from_pdf
 
 
 def test_pdf_sin_texto_devuelve_error():
@@ -11,8 +11,8 @@ def test_pdf_sin_texto_devuelve_error():
     buffer = BytesIO()
     writer.write(buffer)
     buffer.seek(0)
-    assert extraer_texto_pdf(buffer).startswith("Error")
+    assert text_from_pdf(buffer).startswith("Error")
 
 
 def test_archivo_invalido_devuelve_error():
-    assert extraer_texto_pdf(BytesIO(b"no soy un pdf")).startswith("Error")
+    assert text_from_pdf(BytesIO(b"no soy un pdf")).startswith("Error")

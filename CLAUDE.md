@@ -16,9 +16,10 @@ estructurado con porcentaje de ajuste. Lee esto antes de tocar codigo.
 app.py                     punto de entrada: streamlit run app.py
 ui/streamlit_ui.py         interfaz; solo presentacion, llama a services
 services/pdf_processor.py  extrae texto del PDF (pypdf)
+services/llm.py            construye el ChatOpenAI desde .env (LLM_MODEL, LLM_TEMPERATURE)
 services/cv_evaluator.py   cadena prompt | modelo con salida estructurada
 prompts/cv_prompts.py      prompts del reclutador (system + human)
-models/cv_model.py         esquema Pydantic AnalisisCV (contrato de salida)
+models/cv_model.py         esquema Pydantic CVAnalysis (contrato de salida)
 tests/                     pytest; no llaman a la API
 ```
 
@@ -27,9 +28,9 @@ Sigue la arquitectura del cuaderno del curso (tema 2): `models/`, `prompts/`,
 
 ## Convenciones
 
-- La UI no construye prompts ni cadenas: llama a `evaluar_candidato` y pinta el resultado.
+- La UI no construye prompts ni cadenas: llama a `evaluate_candidate` y pinta el resultado.
 - Los prompts usan `ChatPromptTemplate` con roles; cambios de prompt van en `prompts/`.
-- La salida del LLM siempre pasa por `AnalisisCV` (`with_structured_output`). Si agregas
+- La salida del LLM siempre pasa por `CVAnalysis` (`with_structured_output`). Si agregas
   un campo, agregalo al modelo con `description` y luego a la UI.
 - LangChain 1.x. `langchain.schema`, `langchain.prompts` y `LLMChain` ya no existen.
 - `ruff` formatea y revisa (`make lint`, `make format`). Linea de 100 caracteres.

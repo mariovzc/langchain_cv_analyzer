@@ -1,8 +1,8 @@
 import streamlit as st
 
-from models.cv_model import AnalisisCV
-from services.cv_evaluator import evaluar_candidato
-from services.pdf_processor import extraer_texto_pdf
+from models.cv_model import CVAnalysis
+from services.cv_evaluator import evaluate_candidate
+from services.pdf_processor import text_from_pdf
 
 
 def main():
@@ -148,7 +148,7 @@ def procesar_analisis(archivo_cv, descripcion_puesto):
         status_text.text("📄 Extrayendo texto del PDF...")
         progress_bar.progress(25)
 
-        texto_cv = extraer_texto_pdf(archivo_cv)
+        texto_cv = text_from_pdf(archivo_cv)
 
         if texto_cv.startswith("Error"):
             st.error(f"❌ {texto_cv}")
@@ -160,7 +160,7 @@ def procesar_analisis(archivo_cv, descripcion_puesto):
         status_text.text("📊 Analizando candidato...")
         progress_bar.progress(75)
 
-        resultado = evaluar_candidato(texto_cv, descripcion_puesto)
+        resultado = evaluate_candidate(texto_cv, descripcion_puesto)
 
         status_text.text("✅ Análisis completado")
         progress_bar.progress(100)
@@ -171,20 +171,20 @@ def procesar_analisis(archivo_cv, descripcion_puesto):
         mostrar_resultados(resultado)
 
 
-def mostrar_resultados(resultado: AnalisisCV):
+def mostrar_resultados(resultado: CVAnalysis):
     """Muestra los resultados del análisis de manera estructurada y profesional"""
 
     st.subheader("🎯 Evaluación Principal")
 
-    if resultado.porcentaje_ajuste >= 80:
+    if resultado.adjustment_percentage >= 80:
         color = "🟢"
         nivel = "EXCELENTE"
         mensaje = "Candidato altamente recomendado"
-    elif resultado.porcentaje_ajuste >= 60:
+    elif resultado.adjustment_percentage >= 60:
         color = "🟡"
         nivel = "BUENO"
         mensaje = "Candidato recomendado con reservas"
-    elif resultado.porcentaje_ajuste >= 40:
+    elif resultado.adjustment_percentage >= 40:
         color = "🟠"
         nivel = "REGULAR"
         mensaje = "Candidato requiere evaluación adicional"
@@ -197,7 +197,7 @@ def mostrar_resultados(resultado: AnalisisCV):
     with col2:
         st.metric(
             label="Porcentaje de Ajuste al Puesto",
-            value=f"{resultado.porcentaje_ajuste}%",
+            value=f"{resultado.adjustment_percentage}%",
             delta=f"{color} {nivel}",
         )
         st.markdown(f"**{mensaje}**")
@@ -208,21 +208,21 @@ def mostrar_resultados(resultado: AnalisisCV):
 
     col1, col2 = st.columns(2)
     with col1:
-        st.info(f"**👨‍💼 Nombre:** {resultado.nombre_candidato}")
-        st.info(f"**⏱️ Experiencia:** {resultado.experiencia_años} años")
+        st.info(f"**👨‍💼 Nombre:** {resultado.candidate_name}")
+        st.info(f"**⏱️ Experiencia:** {resultado.years_of_experience} años")
 
     with col2:
         st.info(f"**🎓 Educación:** {resultado.education}")
 
     st.subheader("💼 Experiencia Relevante")
-    st.info(f"📋 **Resumen de experiencia:**\n\n{resultado.experiencia_relevante}")
+    st.info(f"📋 **Resumen de experiencia:**\n\n{resultado.relevant_experience}")
 
     st.divider()
 
     st.subheader("🛠️ Habilidades Técnicas Clave")
-    if resultado.habilidades_clave:
-        cols = st.columns(min(len(resultado.habilidades_clave), 4))
-        for i, habilidad in enumerate(resultado.habilidades_clave):
+    if resultado.key_skills:
+        cols = st.columns(min(len(resultado.key_skills), 4))
+        for i, habilidad in enumerate(resultado.key_skills):
             with cols[i % 4]:
                 st.success(f"✅ {habilidad}")
     else:
@@ -234,32 +234,41 @@ def mostrar_resultados(resultado: AnalisisCV):
 
     with col_fortalezas:
         st.subheader("💪 Fortalezas Principales")
-        if resultado.fortalezas:
-            for i, fortaleza in enumerate(resultado.fortalezas, 1):
+        if resultado.strengths:
+            for i, fortaleza in enumerate(resultado.strengths, 1):
                 st.markdown(f"**{i}.** {fortaleza}")
         else:
             st.info("No se identificaron fortalezas específicas")
 
     with col_mejoras:
         st.subheader("📈 Áreas de Desarrollo")
-        if resultado.areas_mejora:
-            for i, area in enumerate(resultado.areas_mejora, 1):
+        if resultado.area_for_improvement:
+            for i, area in enumerate(resultado.area_for_improvement, 1):
                 st.markdown(f"**{i}.** {area}")
         else:
             st.info("No se identificaron áreas de mejora específicas")
 
     st.divider()
 
+    st.subheader("❓ Preguntas sugeridas para la entrevista")
+    if resultado.interview_questions:
+        for i, pregunta in enumerate(resultado.interview_questions, 1):
+            st.markdown(f"**{i}.** {pregunta}")
+    else:
+        st.info("No se generaron preguntas de entrevista")
+
+    st.divider()
+
     st.subheader("📋 Recomendación Final")
 
-    if resultado.porcentaje_ajuste >= 70:
+    if resultado.adjustment_percentage >= 70:
         st.success("""
         ✅ **CANDIDATO RECOMENDADO**
 
         El perfil del candidato está bien alineado con los requisitos del puesto.
         Se recomienda proceder con las siguientes etapas del proceso de selección.
         """)
-    elif resultado.porcentaje_ajuste >= 50:
+    elif resultado.adjustment_percentage >= 50:
         st.warning("""
         ⚠️ **CANDIDATO CON POTENCIAL**
 

@@ -3,21 +3,19 @@ from io import BytesIO
 from pypdf import PdfReader
 
 
-def extraer_texto_pdf(archivo_pdf) -> str:
-    """Extrae el texto de un PDF subido (objeto con .read()). Devuelve 'Error: ...' si falla."""
+def text_from_pdf(pdf_file) -> str:
+    """Extrae el texto de un PDF subido (objeto con .read()). Devuelve 'Error...' si falla."""
     try:
-        pdf_reader = PdfReader(BytesIO(archivo_pdf.read()))
-        partes = []
+        pdf_reader = PdfReader(BytesIO(pdf_file.read()))
+        parts = []
+        for page_number, page in enumerate(pdf_reader.pages, 1):
+            page_text = (page.extract_text() or "").strip()
+            if page_text:
+                parts.append(f"\n--- PAGE {page_number} ---\n{page_text}\n")
 
-        for numero_pagina, pagina in enumerate(pdf_reader.pages, 1):
-            texto_pagina = (pagina.extract_text() or "").strip()
-            if texto_pagina:
-                partes.append(f"\n--- PÁGINA {numero_pagina} ---\n{texto_pagina}\n")
-
-        texto_completo = "".join(partes).strip()
-        if not texto_completo:
-            return "Error: El PDF parece estar vacío o contener solo imágenes."
-        return texto_completo
-
+        full_text = "".join(parts).strip()
+        if not full_text:
+            return "Error: El PDF esta vacio o contiene solo imagenes"
+        return full_text
     except Exception as e:
         return f"Error al procesar el archivo PDF: {e}"
