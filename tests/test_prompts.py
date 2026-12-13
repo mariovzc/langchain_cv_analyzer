@@ -1,21 +1,15 @@
-import pytest
-
-from app.prompts import list_prompts, load_prompt
+from prompts.cv_prompts import crear_sistema_prompts
 
 
-def test_every_prompt_loads():
-    assert list_prompts(), "debe existir al menos un prompt"
-    for name in list_prompts():
-        load_prompt(name)
+def test_prompt_variables():
+    prompt = crear_sistema_prompts()
+    assert set(prompt.input_variables) == {"texto_cv", "descripcion_puesto"}
 
 
-def test_resumir_prompt_has_texto_variable():
-    prompt = load_prompt("resumir")
-    assert "texto" in prompt.input_variables
-    messages = prompt.format_messages(texto="hola mundo")
-    assert messages[-1].content.endswith("hola mundo")
-
-
-def test_unknown_prompt():
-    with pytest.raises(FileNotFoundError, match="no_existe"):
-        load_prompt("no_existe")
+def test_prompt_formatea_mensajes():
+    mensajes = crear_sistema_prompts().format_messages(
+        texto_cv="CV de prueba", descripcion_puesto="Puesto de prueba"
+    )
+    assert len(mensajes) == 2
+    assert "CV de prueba" in mensajes[1].content
+    assert "Puesto de prueba" in mensajes[1].content

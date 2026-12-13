@@ -13,7 +13,10 @@ RUN apt-get update \
 
 # Instalar dependencias primero para aprovechar la cache de capas
 COPY pyproject.toml ./
-COPY app ./app
+COPY models ./models
+COPY prompts ./prompts
+COPY services ./services
+COPY ui ./ui
 RUN pip install -e ".[dev]"
 
 COPY . .
@@ -21,5 +24,6 @@ COPY . .
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
+EXPOSE 8501
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["python", "-m", "app.main"]
+CMD ["streamlit", "run", "app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]

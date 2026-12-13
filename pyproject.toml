@@ -5,17 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "langchain-cv-analyzer"
 version = "0.1.0"
-description = "Analizador de CVs con LangChain"
+description = "Analizador de CVs con LangChain y Streamlit"
 requires-python = ">=3.12"
 dependencies = [
     "python-dotenv>=1.0",
     "langchain>=1.6",
     "langchain-core>=1.9",
     "langchain-openai>=1.8",
-    "langchain-google-genai>=4.6",
     "pydantic>=2.0",
-    "pyyaml>=6.0",
-    "packaging>=24.0",
+    "pypdf>=5.0",
     "streamlit>=1.40",
 ]
 
@@ -27,7 +25,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["models*", "prompts*", "services*", "ui*"]
 
 [tool.ruff]
 line-length = 100
