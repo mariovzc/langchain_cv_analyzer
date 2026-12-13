@@ -19,6 +19,7 @@ app/skills/base.py  clase Skill: prompt + esquema de salida + modelo = cadena
 app/skills/<x>.py   una skill por archivo, exporta SKILL
 app/skills/         registro SKILLS; toda skill nueva se agrega ahi
 app/main.py         CLI: lista y ejecuta skills; avisa de versiones al arrancar
+app/ui.py           interfaz Streamlit; solo presentacion, la logica vive en skills
 app/checks.py       verificacion de versiones (PyPI) y del modelo (proveedor)
 app/services/       OPCIONAL: esqueleto RAG (tema 3)
 app/graphs/         OPCIONAL: esqueleto LangGraph (temas 4-5)
@@ -83,7 +84,7 @@ sitio y no tienen dependencias instaladas. Completalos solo cuando haga falta.
   de una skill; el patron de `Skill.build` admite reemplazar la cadena.
 - **RAG sobre documentos propios:** carga, trocea e indexa en un vector store local (Chroma)
   en un script aparte; la skill recibe los fragmentos recuperados en una variable `contexto`.
-- **Interfaz:** la UI (Streamlit, FastAPI, etc.) va en otro repo que importe este como
-  libreria o lo llame por CLI; esta plantilla no incluye capa de presentacion.
+- **Interfaz:** `app/ui.py` es Streamlit. Mantenla delgada: la UI llama a skills, no
+  construye prompts ni cadenas. Arranca con `make streamlit`.
 - **Evaluacion:** guarda casos de entrada/salida esperada en `tests/casos/` y compara con
   la salida de la skill; util para no romper prompts al editarlos.

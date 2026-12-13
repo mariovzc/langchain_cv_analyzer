@@ -22,6 +22,7 @@ make build             # construye la imagen
 make run               # lista las skills disponibles
 make run ARGS='resumir "Me gusto la pelicula aunque es larga"'
 make check             # avisa si LangChain o el modelo configurado estan desactualizados
+make streamlit         # UI en http://localhost:8501
 make test              # tests (no llaman a la API)
 ```
 
@@ -35,6 +36,7 @@ app/
   prompts/        prompts en YAML + cargador
   skills/         skills: prompt + esquema de salida + modelo
   main.py         CLI para listar y ejecutar skills
+  ui.py           interfaz Streamlit sobre las skills
   checks.py       avisos de versiones (LangChain, modelo del proveedor)
   services/       opcional: esqueleto de RAG
   graphs/         opcional: esqueleto de LangGraph

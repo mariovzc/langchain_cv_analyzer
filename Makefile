@@ -1,8 +1,9 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm app
+RUNP    := $(COMPOSE) run --rm --service-ports app
 
-.PHONY: help secrets build up down run check shell python test lint format logs clean
+.PHONY: help secrets build up down run check streamlit shell python test lint format logs clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -31,8 +32,11 @@ run: ## Lista skills, o ejecuta una: make run ARGS='resumir "texto"'
 check: ## Verifica versiones de LangChain y el modelo configurado
 	$(RUN) python -m app.main --check
 
-shell: ## Abre bash dentro del contenedor
-	$(RUN) bash
+streamlit: ## Levanta la UI en http://localhost:8501
+	$(RUNP) streamlit run app/ui.py --server.address 0.0.0.0 --server.port 8501
+
+shell: ## Abre bash dentro del contenedor con el puerto 8501 publicado
+	$(RUNP) bash
 
 python: ## Abre un REPL de IPython dentro del contenedor
 	$(RUN) ipython

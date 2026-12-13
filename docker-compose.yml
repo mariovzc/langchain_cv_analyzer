@@ -4,6 +4,8 @@ services:
     container_name: langchain_cv_analyzer
     env_file:
       - .env
+    ports:
+      - "8501:8501"
     environment:
       OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
       GOOGLE_API_KEY_FILE: /run/secrets/gemini_api_key
